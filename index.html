@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Juego del Calamar - Torneo Eliminatorio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal tipo tablet */
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 64px;
+            padding: 20px 24px 32px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        /* Cabecera torneo */
+        .tournament-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #000000aa;
+            border-radius: 60px;
+            padding: 12px 24px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ffd966;
+        }
+
+        .title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFD966, #FF8C42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px #ff8c4266;
+        }
+
+        .counter-card {
+            background: #1e1a2f;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.7rem;
+            color: #ffd966;
+            font-family: monospace;
+            box-shadow: inset 0 0 5px #ffd96633, 0 4px 12px black;
+        }
+
+        .counter-card span {
+            font-size: 1rem;
+            color: #bbb;
+            margin-right: 8px;
+        }
+
+        /* NUEVO: Zona de Eliminación Manual Superior */
+        .manual-elimination-zone {
+            background: rgba(35, 20, 40, 0.8);
+            border: 1px dashed #ff4d4d;
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .manual-label {
+            color: #ffeaaf;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .manual-input {
+            background: #111;
+            border: 2px solid #ffd966;
+            border-radius: 30px;
+            color: #fff;
+            padding: 8px 15px;
+            font-size: 1.1rem;
+            width: 120px;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .manual-input:focus {
+            outline: none;
+            box-shadow: 0 0 8px #ffd966;
+        }
+
+        /* Zona del minijuego activo */
+        .game-area {
+            background: #0f0e17e6;
+            border-radius: 56px;
+            padding: 28px 20px;
+            margin: 20px 0;
+            min-height: 440px;
+            transition: all 0.2s;
+            border: 1px solid #ffd96655;
+        }
+
+        /* Botones táctiles enormes */
+        .btn-big {
+            background: #2c2e3f;
+            border: none;
+            padding: 18px 28px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 80px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 8px 0 #121212;
+            margin: 12px 8px;
+            min-width: 180px;
+            text-align: center;
+            touch-action: manipulation;
+        }
+
+        .btn-big:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #121212;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+            box-shadow: 0 8px 0 #5e0b0b;
+        }
+
+        .btn-success {
+            background: #2b7a3e;
+            box-shadow: 0 8px 0 #144d24;
+        }
+
+        .btn-warning {
+            background: #e67e22;
+            box-shadow: 0 8px 0 #a04000;
+        }
+
+        .btn-gold {
+            background: #f3b33d;
+            color: #1f1a2e;
+            box-shadow: 0 8px 0 #b4621a;
+        }
+
+        .next-btn {
+            background: #9b59b6;
+            font-size: 2rem;
+            width: 90%;
+            margin: 20px auto 0;
+            display: block;
+            text-align: center;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .flex-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Estilos específicos para juegos */
+        .semaforo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background: gray;
+            transition: background 0.1s;
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .semaforo.rojo {
+            background: #ff2a2a;
+            box-shadow: 0 0 35px red;
+        }
+
+        .semaforo.verde {
+            background: #2eff2e;
+            box-shadow: 0 0 35px #0f0;
+        }
+
+        .players-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .player-card {
+            background: #23223b;
+            border-radius: 60px;
+            padding: 12px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+
+        .player-name {
+            color: #f0e6a0;
+            font-weight: bold;
+        }
+
+        .eliminar-btn {
+            background: #b91c1c;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 18px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .info-message {
+            background: #00000099;
+            border-radius: 48px;
+            padding: 14px;
+            margin: 16px auto;
+            text-align: center;
+            font-weight: bold;
+            color: #ffeaaf;
+        }
+
+        .duel-target {
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, #ff4d4d, #a12222);
+            border-radius: 50%;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: 0.05s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 20px red;
+        }
+
+        .ya-boton {
+            font-size: 3rem;
+            background: #f39c12;
+            width: 220px;
+            margin: 20px auto;
+        }
+
+        .esfera {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 30%, #f5b042, #c97e2a);
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: girar 0.6s infinite linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: white;
+            text-shadow: 2px 2px 0 black;
+            cursor: pointer;
+        }
+
+        @keyframes girar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .camino-botones {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 650px) {
+            .game-container {
+                padding: 16px;
+            }
+            .btn-big {
+                font-size: 1.4rem;
+                padding: 14px 20px;
+                min-width: 140px;
+            }
+            .player-card {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+    <div class="tournament-header">
+        <div class="title">🔴 EL JUEGO DEL CALAMAR 🔵</div>
+        <div class="counter-card"><span>🧩 VIVOS</span> <span id="aliveCounter">0</span></div>
+    </div>
+
+    <div class="manual-elimination-zone">
+        <span class="manual-label">🎯 ELIMINAR NÚMERO:</span>
+        <input type="number" id="inputManualNum" class="manual-input" placeholder="Ej: 45">
+        <button id="btnManualEliminar" class="btn-big btn-danger" style="font-size: 1.1rem; padding: 8px 20px; min-width: auto; margin:0; box-shadow: 0 4px 0 #5e0b0b;">💀 ELIMINAR</button>
+    </div>
+
+    <div id="gameDynamicArea" class="game-area">
+        <div style="text-align:center; color:white;">Cargando torneo...</div>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 5px;">
+        <button id="nextGameBtn" class="btn-big btn-gold next-btn" disabled style="font-size: 1.8rem;">▶ PASAR AL SIGUIENTE JUEGO ◀</button>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ESTADO PRINCIPAL DEL TORNEO
+    // --------------------------------------------------------------
+    let jugadores = [];            // array de objetos { id, nombre }
+    let juegoActual = 0;          // 0 = Luz Verde, 1 = Camino, 2 = Votación, 3 = Ritmo, 4 = Esfera, 5 = Duelo Final
+    let juegoTerminado = false;    // bandera para permitir "Siguiente juego"
+    let totalInicial = 0;          // para cálculos de dificultad
+    let tiempoJuegoActivo = true;
+
+    // Elementos DOM
+    const app = document.getElementById('app');
+    const gameArea = document.getElementById('gameDynamicArea');
+    const nextBtn = document.getElementById('nextGameBtn');
+    const aliveSpan = document.getElementById('aliveCounter');
+    const inputManualNum = document.getElementById('inputManualNum');
+    const btnManualEliminar = document.getElementById('btnManualEliminar');
+
+    // Funciones helpers
+    function actualizarContador() {
+        aliveSpan.innerText = jugadores.length;
+    }
+
+    // ELIMINAR UN JUGADOR ESPECÍFICO (Filtra la lista y destruye su existencia permanentemente)
+    function eliminarJugador(indexODescriptor, mostrarMensaje = true, mensajePersonalizado = null) {
+        if (jugadores.length === 0) return null;
+        let idx = -1;
+        let eliminado = null;
+        if (typeof indexODescriptor === 'number') {
+            idx = indexODescriptor;
+            if (idx >= 0 && idx < jugadores.length) eliminado = jugadores[idx];
+        } else if (indexODescriptor && typeof indexODescriptor === 'object' && indexODescriptor.id) {
+            idx = jugadores.findIndex(j => j.id === indexODescriptor.id);
+            if (idx !== -1) eliminado = jugadores[idx];
+        } else {
+            idx = Math.floor(Math.random() * jugadores.length);
+            eliminado = jugadores[idx];
+        }
+        if (idx !== -1 && idx < jugadores.length) {
+            const nombreEliminado = eliminado.nombre;
+            jugadores.splice(idx, 1); // Borrado definitivo de la memoria
+            actualizarContador();
+            if (mostrarMensaje) {
+                const msg = mensajePersonalizado ? mensajePersonalizado : `💀 ELIMINADO: ${nombreEliminado}. Restantes: ${jugadores.length}`;
+                mostrarMensajeTemp(msg);
+            }
+            // Si estamos en el minijuego de Votación, refrescar su lista visual
+            if (juegoActual === 2) {
+                renderListaVotacion();
+            }
+            // Comprobar si murieron todos durante el gameplay
+            if (jugadores.length === 0 && juegoActual !== 5) {
+                gameArea.innerHTML = `<div class="info-message">⚠️ Todos los jugadores han muerto. Reinicia la página para un nuevo torneo. ⚠️</div>`;
+                nextBtn.disabled = true;
+            }
+            return eliminado;
+        }
+        return null;
+    }
+
+    // Elimina un jugador aleatorio y muestra su nombre
+    function eliminarJugadorAleatorioConMensaje(motivo = "") {
+        if (jugadores.length === 0) return null;
+        const idx = Math.floor(Math.random() * jugadores.length);
+        const eliminado = jugadores[idx];
+        jugadores.splice(idx, 1); // Borrado definitivo
+        actualizarContador();
+        let texto = motivo ? `${motivo} ` : "";
+        texto += `💀 ${eliminado.nombre} ha muerto. Quedan ${jugadores.length} vivo(s).`;
+        mostrarMensajeTemp(texto);
+        
+        if (juegoActual === 2) renderListaVotacion();
+        if (jugadores.length === 0 && juegoActual !== 5) {
+            gameArea.innerHTML = `<div class="info-message">⚠️ Todos los jugadores han muerto. Reinicia la página para un nuevo torneo. ⚠️</div>`;
+            nextBtn.disabled = true;
+        }
+        return eliminado;
+    }
+
+    // LÓGICA DEL BOTÓN DE ELIMINACIÓN MANUAL SUPERIOR
+    btnManualEliminar.onclick = () => {
+        const numAeliminar = parseInt(inputManualNum.value, 10);
+        if (isNaN(numAeliminar)) {
+            alert("Introduce un número de jugador válido.");
+            return;
+        }
+        
+        // Buscar al jugador por su ID (su número)
+        const posicion = jugadores.findIndex(j => j.id === numAeliminar);
+        
+        if (posicion !== -1) {
+            const el = jugadores[posicion];
+            eliminarJugador(posicion, true, `⚡ ELIMINACIÓN MANUAL: ${el.nombre} fue fulminado.`);
+            inputManualNum.value = ""; // Limpiar casilla
+        } else {
+            alert(`El Jugador ${numAeliminar} ya estaba muerto o nunca existió.`);
+        }
+    };
+
+    // Helper mensajes temporales
+    function mostrarMensajeTemp(texto, duracion = 2000) {
+        let existing = document.querySelector('.info-message-temp');
+        if(existing) existing.remove();
+        const div = document.createElement('div');
+        div.className = 'info-message info-message-temp';
+        div.innerText = texto;
+        div.style.position = 'relative';
+        div.style.margin = '10px auto';
+        gameArea.appendChild(div);
+        setTimeout(() => div.remove(), duracion);
+    }
+
+    function setJuegoCompletado() {
+        juegoTerminado = true;
+        nextBtn.disabled = false;
+        mostrarMensajeTemp("✅ Juego completado. Presiona 'Pasar al siguiente juego'");
+    }
+
+    function iniciarTorneo(numJugadores) {
+        totalInicial = numJugadores;
+        jugadores = [];
+        for (let i = 1; i <= numJugadores; i++) {
+            jugadores.push({ id: i, nombre: `Jugador ${i}` });
+        }
+        actualizarContador();
+        juegoActual = 0;
+        juegoTerminado = false;
+        nextBtn.disabled = true;
+        renderizarJuego();
+    }
+
+    // --------------------------------------------------------------
+    // MINIJUEGOS 
+    // --------------------------------------------------------------
+
+    // Juego 0: Luz Verde, Luz Roja
+    function renderLuzVerdeRoja() {
+        let estado = "verde"; 
+        const div = document.createElement('div');
+        div.style.textAlign = 'center';
+        div.innerHTML = `
+            <h3 style="color:#ffd966">🔴🟢 LUZ VERDE, LUZ ROJA 🟢🔴</h3>
+            <div id="semaforoDiv" class="semaforo verde"></div>
+            <p style="color:white;">Presiona AVANZAR solo cuando esté VERDE. Si tocas en ROJO, ¡un jugador muere!</p>
+            <div class="flex-buttons">
+                <button id="avanzarBtn" class="btn-big btn-success">🚶 AVANZAR</button>
+                <button id="finishLuzBtn" class="btn-big btn-warning">🏁 FINALIZAR JUEGO</button>
+            </div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+        const semaforoDiv = document.getElementById('semaforoDiv');
+        const avanzarBtn = document.getElementById('avanzarBtn');
+        const finishBtn = document.getElementById('finishLuzBtn');
+
+        function cambiarColor() {
+            if (estado === "verde") {
+                estado = "rojo";
+                semaforoDiv.className = "semaforo rojo";
+                setTimeout(() => {
+                    if (estado === "rojo") {
+                        estado = "verde";
+                        semaforoDiv.className = "semaforo verde";
+                        setTimeout(cambiarColor, 1000);
+                    }
+                }, 3200);
+            }
+        }
+        estado = "rojo";
+        semaforoDiv.className = "semaforo rojo";
+        setTimeout(() => {
+            if (estado === "rojo") {
+                estado = "verde";
+                semaforoDiv.className = "semaforo verde";
+                setTimeout(cambiarColor, 1000);
+            }
+        }, 3200);
+
+        avanzarBtn.onclick = () => {
+            if (jugadores.length === 0) return;
+            if (estado === "rojo") {
+                eliminarJugadorAleatorioConMensaje("❌ ¡Avanzó en ROJO!");
+            } else {
+                mostrarMensajeTemp("✅ Avance seguro, nadie muere.");
+            }
+        };
+
+        finishBtn.onclick = () => setJuegoCompletado();
+    }
+
+    // Juego 1: El Camino Correcto
+    function renderCaminoCorrecto() {
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h3 style="color:#ffd966">🛤️ EL CAMINO CORRECTO 🛤️</h3>
+            <div id="infoProb" class="info-message">Dificultad ajustada</div>
+            <div class="camino-botones">
+                <button id="caminoIzq" class="btn-big">⬅️ CAMINO A</button>
+                <button id="caminoDer" class="btn-big">➡️ CAMINO B</button>
+            </div>
+            <div class="flex-buttons"><button id="finishCamino" class="btn-big btn-warning">🏁 FINALIZAR JUEGO</button></div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+
+        const probSpan = document.getElementById('infoProb');
+        const btnIzq = document.getElementById('caminoIzq');
+        const btnDer = document.getElementById('caminoDer');
+        const finish = document.getElementById('finishCamino');
+
+        function calcularProbError() {
+            if (totalInicial === 0) return 0.5;
+            const ratio = jugadores.length / totalInicial;
+            let prob = 0.3 + (ratio * 0.55);
+            prob = Math.min(0.88, Math.max(0.2, prob));
+            return prob;
+        }
+
+        function actualizarProbMsg() {
+            const prob = calcularProbError();
+            probSpan.innerText = `⚠️ Probabilidad de camino equivocado: ${Math.round(prob*100)}% ⚠️`;
+        }
+        actualizarProbMsg();
+
+        function resolverCamino() {
+            if (jugadores.length === 0) return;
+            const probError = calcularProbError();
+            const esError = Math.random() < probError;
+            if (esError) {
+                eliminarJugadorAleatorioConMensaje("🚫 ¡Camino equivocado!");
+            } else {
+                mostrarMensajeTemp("✨ ¡Camino correcto! Todos a salvo ✨");
+            }
+            actualizarProbMsg();
+        }
+        btnIzq.onclick = resolverCamino;
+        btnDer.onclick = resolverCamino;
+        finish.onclick = () => setJuegoCompletado();
+    }
+
+    // Juego 2: Votación de Eliminación
+    function renderVotacion() {
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h3 style="color:#ffd966">🗳️ VOTACIÓN DE ELIMINACIÓN 🗳️</h3>
+            <p style="color:white;">Toca sobre el concursante que será eliminado (el más votado).</p>
+            <div id="listaVotacion" class="players-list"></div>
+            <div class="flex-buttons"><button id="finishVoto" class="btn-big btn-warning">🏁 FINALIZAR JUEGO</button></div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+        renderListaVotacion();
+        document.getElementById('finishVoto').onclick = () => setJuegoCompletado();
+    }
+
+    function renderListaVotacion() {
+        const listaDiv = document.getElementById('listaVotacion');
+        if (!listaDiv) return;
+        listaDiv.innerHTML = '';
+        if (jugadores.length === 0) {
+            listaDiv.innerHTML = '<div class="info-message">No hay más jugadores vivos</div>';
+            return;
+        }
+        jugadores.forEach((j) => {
+            const card = document.createElement('div');
+            card.className = 'player-card';
+            card.innerHTML = `<span class="player-name">${j.nombre}</span><button class="eliminar-btn" data-id="${j.id}">🗳️ ELIMINAR</button>`;
+            card.querySelector('.eliminar-btn').onclick = (e) => {
+                e.stopPropagation();
+                const pos = jugadores.findIndex(p => p.id === j.id);
+                if (pos !== -1) {
+                    eliminarJugador(pos, true, `⚰️ VOTACIÓN: ${j.nombre} ha sido eliminado.`);
+                }
+            };
+            listaDiv.appendChild(card);
+        });
+    }
+
+    // Juego 3: Ritmo del "¡YA!"
+    function renderRitmoYa() {
+        let esperandoRespuesta = false;
+        let temporizadorRef;
+        let gameActive = true;
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h3 style="color:#ffd966">⚡ EL RITMO DEL "¡YA!" ⚡</h3>
+            <div id="yaDisplay" style="font-size: 3rem; font-weight: bold; background:#000; border-radius: 60px; padding: 20px; margin:20px">⏳ PREPARADO...</div>
+            <button id="responderBtn" class="btn-big ya-boton">RESPONDER</button>
+            <div class="flex-buttons"><button id="finishRitmo" class="btn-big btn-warning">🏁 FINALIZAR JUEGO</button></div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+        const yaDisplay = document.getElementById('yaDisplay');
+        const responder = document.getElementById('responderBtn');
+        const finish = document.getElementById('finishRitmo');
+
+        function iniciarRonda() {
+            if (!gameActive) return;
+            esperandoRespuesta = false;
+            yaDisplay.innerText = "😶 ...";
+            yaDisplay.style.background = "#000";
+            const tiempo = 2500;
+            temporizadorRef = setTimeout(() => {
+                if (!gameActive) return;
+                yaDisplay.innerText = "🔥 ¡YA! 🔥";
+                yaDisplay.style.background = "#e67e22";
+                esperandoRespuesta = true;
+                setTimeout(() => {
+                    if (esperandoRespuesta && gameActive) {
+                        esperandoRespuesta = false;
+                        eliminarJugadorAleatorioConMensaje("⌛ ¡Tardó en responder!");
+                        yaDisplay.innerText = "⏳ FALLÓ...";
+                        yaDisplay.style.background = "#222";
+                        if (gameActive && jugadores.length > 0) iniciarRonda();
+                    }
+                }, 450);
+            }, tiempo);
+        }
+
+        function detenerJuego() {
+            gameActive = false;
+            if (temporizadorRef) clearTimeout(temporizadorRef);
+        }
+
+        responder.onclick = () => {
+            if (!gameActive || jugadores.length === 0) return;
+            if (esperandoRespuesta) {
+                esperandoRespuesta = false;
+                if (temporizadorRef) clearTimeout(temporizadorRef);
+                yaDisplay.innerText = "✅ ACERTASTE! ✅";
+                yaDisplay.style.background = "#2b7a3e";
+                mostrarMensajeTemp("¡Reflejo perfecto! Nadie muere.");
+                setTimeout(() => { if (gameActive && jugadores.length > 0) iniciarRonda(); }, 800);
+            } else {
+                eliminarJugadorAleatorioConMensaje("⚠️ ¡Se adelantó al ¡YA! ⚠️");
+                yaDisplay.innerText = "⚠️ ADELANTADO ⚠️";
+                yaDisplay.style.background = "#b91c1c";
+                if (temporizadorRef) clearTimeout(temporizadorRef);
+                setTimeout(() => { if (gameActive && jugadores.length > 0) iniciarRonda(); }, 1000);
+            }
+        };
+
+        finish.onclick = () => {
+            detenerJuego();
+            setJuegoCompletado();
+        };
+        iniciarRonda();
+    }
+
+    // Juego 4: La Esfera de la Suerte
+    function renderEsferaSuerte() {
+        let totalPelotas = 0, rojas = 0, azules = 0;
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h3 style="color:#ffd966">🔮 ESFERA DE LA SUERTE 🔮</h3>
+            <div id="esferaAnim" class="esfera">🎱</div>
+            <div id="statsPelotas" class="info-message">Calculando...</div>
+            <button id="agarrarBtn" class="btn-big btn-success">🟡 AGARRAR PELOTA 🟡</button>
+            <div class="flex-buttons"><button id="finishEsfera" class="btn-big btn-warning">🏁 FINALIZAR JUEGO</button></div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+        const statsDiv = document.getElementById('statsPelotas');
+        const agarrar = document.getElementById('agarrarBtn');
+        const finish = document.getElementById('finishEsfera');
+
+        function actualizarEsfera() {
+            totalPelotas = Math.max(10, jugadores.length * 2);
+            rojas = Math.floor(Math.random() * (totalPelotas - 1)) + 1;
+            azules = totalPelotas - rojas;
+            statsDiv.innerText = `🔴 Rojas: ${rojas} | 🔵 Azules: ${azules} | Total: ${totalPelotas}`;
+        }
+
+        agarrar.onclick = () => {
+            if (jugadores.length === 0) return;
+            const esRoja = Math.random() < (rojas / totalPelotas);
+            if (esRoja) {
+                eliminarJugadorAleatorioConMensaje("🔴 ¡PELOTA ROJA! Mala suerte.");
+            } else {
+                mostrarMensajeTemp("🔵 ¡PELOTA AZUL! Jugador salvado.");
+            }
+            actualizarEsfera();
+        };
+
+        finish.onclick = () => setJuegoCompletado();
+        actualizarEsfera();
+    }
+
+    // Juego 5: Duelo Final
+    function renderDueloFinal() {
+        if (jugadores.length === 0) {
+            gameArea.innerHTML = `<div class="info-message">No hay sobrevivientes, torneo vacío. Reinicia.</div>`;
+            setJuegoCompletado();
+            return;
+        }
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <h3 style="color:#ffd966">⚔️ DUELO FINAL ⚔️</h3>
+            <p style="color:white">Sobrevivientes: ${jugadores.length}. ¡Golpea el blanco! Cada error mata a un jugador al azar. Gana el último en pie.</p>
+            <div id="blancoDuelo" class="duel-target">🎯</div>
+            <div id="mensajeDuelo" class="info-message">¡Prepárate! Toca rápido.</div>
+            <div class="flex-buttons"><button id="finishDueloBtn" class="btn-big btn-warning">🏁 DECLARAR GANADOR</button></div>
+        `;
+        gameArea.innerHTML = '';
+        gameArea.appendChild(div);
+        const blanco = document.getElementById('blancoDuelo');
+        const msgDiv = document.getElementById('mensajeDuelo');
+        const finishBtn = document.getElementById('finishDueloBtn');
+
+        function actualizarDuelo() {
+            if (jugadores.length === 1) {
+                msgDiv.innerHTML = `🏅 ¡GANADOR DEL DUELO! 🏅 ${jugadores[0].nombre} es el campeón absoluto.`;
+                blanco.style.display = 'none';
+                setJuegoCompletado();
+                return;
+            }
+            if (jugadores.length === 0) {
+                msgDiv.innerHTML = `❌ Todos murieron... Torneo sin ganador.`;
+                setJuegoCompletado();
+                return;
+            }
+            msgDiv.innerHTML = `⚡ Sobreviven ${jugadores.length}. Toca el blanco para eliminar a un rival.`;
+        }
+
+        blanco.onclick = () => {
+            if (jugadores.length <= 1) return;
+            const acierto = Math.random() < 0.7;
+            if (acierto) {
+                const idx = Math.floor(Math.random() * jugadores.length);
+                const el = jugadores[idx];
+                jugadores.splice(idx, 1);
+                actualizarContador();
+                mostrarMensajeTemp(`💥 Golpe crítico: ${el.nombre} eliminado.`);
+            } else {
+                const idx = Math.floor(Math.random() * jugadores.length);
+                const muerto = jugadores[idx];
+                jugadores.splice(idx, 1);
+                actualizarContador();
+                mostrarMensajeTemp(`😖 Fallaste... ${muerto.nombre} muere por el error táctico.`);
+            }
+            actualizarDuelo();
+        };
+
+        finishBtn.onclick = () => {
+            if (jugadores.length === 1) setJuegoCompletado();
+            else mostrarMensajeTemp("Debes dejar un solo campeón mediante el duelo.");
+        };
+        actualizarDuelo();
+    }
+
+    function renderizarJuego() {
+        if (jugadores.length === 0 && juegoActual !== 5) return;
+        switch (juegoActual) {
+            case 0: renderLuzVerdeRoja(); break;
+            case 1: renderCaminoCorrecto(); break;
+            case 2: renderVotacion(); break;
+            case 3: renderRitmoYa(); break;
+            case 4: renderEsferaSuerte(); break;
+            case 5: renderDueloFinal(); break;
+        }
+    }
+
+    function pedirNumeroJugadores() {
+        const num = prompt("🏮 NÚMERO DE JUGADORES INICIALES (Ejemplo: 100)", "100");
+        let cantidad = parseInt(num, 10);
+        if (isNaN(cantidad) || cantidad < 2) cantidad = 20;
+        iniciarTorneo(cantidad);
+    }
+    pedirNumeroJugadores();
+    nextBtn.onclick = avanzarSiguienteJuego;
+
+    function avanzarSiguienteJuego() {
+        if (!juegoTerminado) return;
+        if (juegoActual + 1 < 6) {
+            juegoActual++;
+            juegoTerminado = false;
+            nextBtn.disabled = true;
+            renderizarJuego();
+        } else {
+            if (jugadores.length === 1) {
+                gameArea.innerHTML = `<div style="text-align:center; padding:40px; background:goldenrod; border-radius:48px;">
+                    <h1>⭐ CAMPEÓN DEL JUEGO DEL CALAMAR ⭐</h1>
+                    <h2>${jugadores[0].nombre}</h2>
+                    <button id="reiniciarBtn" class="btn-big btn-success" style="margin-top:30px;">REINICIAR TORNEO</button>
+                </div>`;
+                document.getElementById('reiniciarBtn').onclick = () => location.reload();
+                nextBtn.disabled = true;
+                nextBtn.style.display = 'none';
+            }
+        }
+    }
+</script>
+</body>
+</html>
+
